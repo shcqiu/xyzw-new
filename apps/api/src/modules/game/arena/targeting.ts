@@ -136,6 +136,12 @@ export async function chooseArenaTarget(
         onLog?.(`跳过对手 ${label}（流派 ${lineup}）`);
         continue;
       }
+      // Fail closed: with lineup avoidance on, an opponent whose lineup
+      // could not be identified must not be selected.
+      if (skipped.size && !lineup) {
+        onLog?.(`跳过对手 ${label}（流派未知）`);
+        continue;
+      }
       onLog?.(`选中对手 ${label}（${lineup ?? "未知流派"}）`);
       return targetId;
     }

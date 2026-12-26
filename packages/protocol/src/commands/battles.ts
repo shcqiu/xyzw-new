@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { parseArenaArea, parseArenaCandidates } from "./arena/players.js";
+import {
+  arenaBody,
+  arenaObject,
+  parseArenaArea,
+  parseArenaCandidates,
+} from "./arena/players.js";
 
 const positive = z.union([
   z.int().positive(),
@@ -79,7 +84,13 @@ export function parseBattleId(data: unknown, targetId?: number) {
   return one([battle?.id, result.battleId]);
 }
 
+// Write-path gate before spending an arena ticket. Unlike the display
+// parser, a missing or empty areaArena means the session was not
+// established and must fail closed.
 export function checkArenaArea(data: unknown) {
+  const area = arenaObject.parse(arenaBody(data).areaArena);
+  if (Object.keys(area).length === 0)
+    throw new Error("Missing arena area session");
   parseArenaArea(data);
 }
 

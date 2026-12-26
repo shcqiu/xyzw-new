@@ -392,7 +392,18 @@ test("duel binds the receipt to the live initiator and rejects self targets befo
 test("tower status returns zero instead of missing energy for an empty reserve", async (t) => {
   const { action } = await setup(t);
   const result = await action({ actionId: "tower" });
-  assert.deepEqual(result.tower, { towerId: 12, chapter: 2, floor: 3, energy: 0 });
+  assert.deepEqual(result.tower, {
+    towerId: 12,
+    chapter: 2,
+    floor: 3,
+    energy: 0,
+    dailyTasks: [
+      { taskId: 1, progress: 0, target: 3, claimed: false },
+      { taskId: 2, progress: 0, target: 6, claimed: false },
+      { taskId: 3, progress: 0, target: 10, claimed: false },
+    ],
+    privilegeLevel: null,
+  });
 });
 
 test("B4 the club quick action returns member IDs only and never rounds a target", async (t) => {

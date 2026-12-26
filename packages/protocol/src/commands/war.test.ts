@@ -154,7 +154,28 @@ test("B3 multi-club salt identifies only the matching side", () => {
   const data = {
     recordsMap: { 1: [row(1)], 2: [row(2), row(3)], 3: [row(4)] },
   };
-  assert.deepEqual(parseSaltPair(data, own), { ownId: "2", opponent: null });
+  assert.deepEqual(parseSaltPair(data, own), {
+    ownId: "2",
+    ownMembers: [
+      {
+        id: "2",
+        name: null,
+        kills: 0,
+        deaths: undefined,
+        revives: undefined,
+        streak: undefined,
+      },
+      {
+        id: "3",
+        name: null,
+        kills: 0,
+        deaths: undefined,
+        revives: undefined,
+        streak: undefined,
+      },
+    ],
+    opponent: null,
+  });
   data.recordsMap[3].push(row(3));
   assert.throws(() => parseSaltPair(data, own));
 });

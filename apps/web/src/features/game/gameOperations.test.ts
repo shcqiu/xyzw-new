@@ -979,7 +979,13 @@ test("P1 #5 regression: missing, invalid, or mismatched gameRoleId blocks confir
         initialState: {
           ...createInitialGameOperationState("user-1", ROLE_A, null),
           draftOperation: bookOp,
-          preview: readyPreview,
+          // The workbench renders against the real clock, so the rendered
+          // preview expiry must stay in its future, not a hard-coded date.
+          preview: {
+            ...readyPreview,
+            checkedAt: new Date(Date.now() - 1000).toISOString(),
+            expiresAt: new Date(Date.now() + 60000).toISOString(),
+          },
         },
       })
     )

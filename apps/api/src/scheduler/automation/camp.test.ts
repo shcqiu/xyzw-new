@@ -85,7 +85,10 @@ test("camp upgrade checks the entire affordable cost, claims reached levels and 
     "club.campClaimReputationReward": true,
     "club.campBonfireDraw": true,
   });
-  f.approve([{ key: "club.campUpgradeReputation", maxCost: 1000 }]);
+  f.approve([
+    { key: "club.campUpgradeReputation", maxCost: 1000 },
+    { key: "club.campBonfireDraw", maxCost: 9 },
+  ]);
   await f.execute();
   assert.equal(f.actions.length, 0);
   f.approve([
