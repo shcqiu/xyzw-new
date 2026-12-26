@@ -126,6 +126,22 @@ test("checkProfileServer and saveRoleProfile allow merged base server in the sam
   assert.throws(() =>
     checkProfileServer({ role: { roleId: "440462810", serverId: 2_018_248 } }, 1_018_248, true),
   );
+  // Explicit wrong slot MUST reject even though a bare base serverId passes
+  assert.throws(() =>
+    checkProfileServer(
+      { role: { roleId: "440462810", serverId: 18287, roleIndex: 0 } },
+      1_018_248,
+      true,
+    ),
+  );
+  // Explicit matching slot with merged base serverId passes
+  assert.doesNotThrow(() =>
+    checkProfileServer(
+      { role: { roleId: "440462810", serverId: 18287, roleIndex: 1 } },
+      1_018_248,
+      true,
+    ),
+  );
   // Different base server without verified roleId MUST reject
   assert.throws(() =>
     checkProfileServer({ role: { serverId: 18232 } }, 18248, false),

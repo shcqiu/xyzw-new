@@ -192,6 +192,18 @@ export function checkProfileServer(
   const expectedSlot = Math.floor(expected / 1_000_000);
   for (const source of [body, body.role, body.roleInfo, body.role_info]) {
     if (source == null) continue;
+    // An explicitly reported slot is authoritative: the merged-server
+    // allowance below only covers a bare base serverId with no slot.
+    const fields = serverFields.safeParse(source);
+    if (fields.success) {
+      const index =
+        fields.data.roleIndex ?? fields.data.index ?? fields.data.role?.index;
+      if (index != null) {
+        const position = slot.safeParse(index);
+        if (!position.success || position.data !== expectedSlot)
+          throw new GameResponseError("fields");
+      }
+    }
     const actual = readLoginServer(source);
     if (actual === undefined || actual === expected) continue;
     if (

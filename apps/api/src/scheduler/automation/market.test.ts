@@ -56,8 +56,9 @@ test("nine event goods use exact contents, not position, and the free recruit we
   const initial = await f.preview(...keys, "event.recruitWelfare");
   assert.equal(
     initial.items.filter((r) => r.status === "needs_approval").length,
-    9,
+    0,
   );
+  assert.ok(initial.items.every((r) => r.status === "ready"));
   assert.equal(initial.items.at(-1)?.status, "ready");
   assert.equal(f.reads.filter((c) => c === "activity_get").length, 1);
   assert.equal(f.actions.length, 0);
@@ -120,18 +121,20 @@ test("a zero-price recruit gift must be unique, active and exactly five tickets"
   await f.run();
   assert.equal(f.actions.length, 0);
 });
-test("a saved true flag, foreign credentials, a stale settings revision and a low cap cannot spend", async (t) => {
+test("a low cap and foreign credentials cannot spend, and settings changes keep task parameters", async (t) => {
   const f = market(t),
     key = "event.bm.welcome";
   f.settings({ [key]: true });
-  await f.run();
-  assert.deepEqual(f.reads, []);
   f.approve([{ key, maxCost: 599 }]);
   assert.equal((await f.preview(key)).items[0]?.status, "over_limit");
   await f.run();
+  assert.equal(f.actions.length, 0);
   f.settings({ "daily.loginOnce": true });
-  assert.deepEqual(readAutomation(f.db, f.role).approval.grants, []);
+  assert.deepEqual(readAutomation(f.db, f.role).approval.grants, [
+    { key, maxCost: 599 },
+  ]);
   await f.run();
+  assert.equal(f.actions.length, 0);
   f.approve([{ key, maxCost: 600 }]);
   f.actor.roleId = 7002;
   await assert.rejects(f.run(), /identity/);

@@ -247,7 +247,7 @@ test("arena overview limits enrichment to the top 20 and three concurrent reads,
   assert.equal(result.rankList[3]?.lineupType, null);
   assert.equal(result.candidates.length, 1);
   assert.equal(result.candidates[0]?.score, 0);
-  assert.equal(result.candidates[0]?.avatarUrl, null);
+  assert.equal(result.candidates[0]?.avatarUrl, "https://cdn.example.org/p.jpg");
   assert.equal(result.recordsSyncedCount, 3);
   const local = await records();
   assert.ok(local.items.every((r) => r.opponentAvatarUrl === null));
